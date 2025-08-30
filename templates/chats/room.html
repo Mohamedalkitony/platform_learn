@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>غرفة دردشة الدورة</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f2f2f2;
+        }
+        #chat-box {
+            border: 1px solid #ccc;
+            background-color: white;
+            padding: 10px;
+            height: 300px;
+            overflow-y: scroll;
+            margin-bottom: 10px;
+        }
+        #chat-input {
+            display: flex;
+        }
+        #message-input {
+            flex-grow: 1;
+            padding: 10px;
+        }
+        #send-button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        .message {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>مرحبا بك في غرفة دردشة الدورة رقم {{ course_id }}</h2>
+
+    <div id="chat-box"></div>
+
+    <div id="chat-input">
+        <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." />
+        <button id="send-button">إرسال</button>
+    </div>
+
+    <script>
+        const courseId = "{{ course_id }}";
+
+        // تحديد البروتوكول (ws أو wss)
+        const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+
+        // إنشاء اتصال WebSocket مع المسار الصحيح
+        const chatSocket = new WebSocket(
+            protocol + window.location.host + '/ws/chat/room/' + courseId + '/'
+        );
+
+        const chatBox = document.getElementById('chat-box');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+
+        // عند استقبال رسالة
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const message = data.message;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            msgDiv.textContent = message;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // التمرير للأسفل تلقائيًا
+        };
+
+        // عند إغلاق الاتصال
+        chatSocket.onclose = function(e) {
+            console.error('تم إغلاق اتصال WebSocket بشكل غير متوقع.');
+        };
+
+        // إرسال الرسالة
+        function sendMessage() {
+            const message = messageInput.value;
+            if (message.trim() !== '') {
+                chatSocket.send(JSON.stringify({ 'message': message }));
+                messageInput.value = '';
+            }
+        }
+
+        sendButton.onclick = sendMessage;
+
+        messageInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+
+</body>
+</html>

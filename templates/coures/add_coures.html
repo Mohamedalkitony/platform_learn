@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>إضافة دورة جديدة</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #2563eb, #14b8a6); /* from-blue-600 to-teal-600 */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .course-container {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2563eb; /* from-blue-600 */
+      margin-bottom: 25px;
+      font-size: 24px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #1e3a8a;
+      text-align: right;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #c7d2fe;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      background-color: #f0f9ff;
+      font-size: 15px;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      outline: none;
+    }
+
+    button {
+      background-color: #2563eb; /* from-blue-600 */
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+    }
+
+    .success-message {
+      display: none;
+      color: green;
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 480px) {
+      .course-container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      button {
+        font-size: 14px;
+        padding: 10px;
+      }
+    }
+  </style>
+  <script>
+    function showSuccessMessage(event) {
+      event.preventDefault();
+      document.getElementById('success-message').style.display = 'block';
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    }
+  </script>
+</head>
+<body>
+
+  <div class="course-container">
+    <h1>إضافة دورة جديدة</h1>
+    <form action="{% url 'coures:add_coures' %}" method="post">
+      {% csrf_token %}
+
+      <label for="category">اختر القسم</label>
+      <select id="category" name="category" required>
+        {% for subject in subjects %}
+          <option value="{{ subject.id }}">{{ subject.title }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="title">الموضوع</label>
+      <input type="text" id="title" name="title" required>
+
+      <label for="overview">نظرة عامة</label>
+      <textarea id="overview" name="overview" rows="3" required></textarea>
+
+      <label for="status">الحالة</label>
+      <select id="status" name="status">
+        {% for status, status_label in course_status_choices %}
+          <option value="{{ status }}">{{ status_label }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">إضافة الدورة</button>
+    </form>
+
+    <p id="success-message" class="success-message">تمت إضافة الدورة بنجاح!</p>
+  </div>
+
+</body>
+</html>

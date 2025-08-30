@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل الدورة</title>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(to right, #2563eb, #0d9488); /* خلفية متدرجة */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .course-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        h2 {
+            color: #2563eb;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            color: #0d9488;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #0d9488;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #2563eb;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #2563eb, #0d9488);
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+    </style>
+
+    <script>
+        function validateForm() {
+            var title = document.getElementById('title').value.trim();
+            var overview = document.getElementById('overview').value.trim();
+            if (title === '' || overview === '') {
+                alert('يرجى تعبئة جميع الحقول قبل الإرسال.');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <div class="course-container">
+        <form method="post" onsubmit="return validateForm()">
+            {% csrf_token %}
+            <label for="title">عنوان الدورة:</label>
+            <input type="text" id="title" name="title" placeholder="أدخل عنوان الوحدة" required>
+
+            <label for="overview">وصف الدورة:</label>
+            <input type="text" id="overview" name="overview" placeholder="أدخل وصف الوحدة" required>
+
+            <button type="submit" class="btn">إضافة الوحدات</button>
+        </form>
+    </div>
+</body>
+</html>

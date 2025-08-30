@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet">
+    <title>إنشاء حساب</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #2563eb, #0d9488); /* لون موحد */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #f9fafb;
+        }
+
+        .container {
+            background-color: #1e293b; /* رمادي داكن */
+            padding: 30px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+        }
+
+        h2 {
+            color: #93f7f1; /* لون مائي فاتح */
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 28px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            background-color: #334155;
+            color: #f1f5f9;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input::placeholder, select option {
+            color: #94a3b8;
+        }
+
+        input:focus, select:focus {
+            background-color: #475569;
+            box-shadow: 0 0 0 3px #0d9488; /* تركيز بلون البترولي */
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 0;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #2563eb, #0d9488); /* الزر بلون موحد */
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 6px 15px rgba(13, 148, 136, 0.6);
+        }
+
+        button:hover {
+            background: linear-gradient(to right, #0d9488, #2563eb);
+            box-shadow: 0 8px 20px rgba(13, 148, 136, 0.75);
+        }
+
+        .error {
+            color: #f87171;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .link {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #93f7f1;
+        }
+
+        .link a {
+            color: #bfdbfe;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .link a:hover {
+            color: #0d9488;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px 15px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            button {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>إنشاء حساب جديد</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="error">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="اسم المستخدم" required />
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required />
+            <input type="password" name="password1" placeholder="كلمة المرور" required />
+            <input type="password" name="password2" placeholder="تأكيد كلمة المرور" required />
+            <select name="account_type" required>
+                <option value="" disabled selected>اختر نوع الحساب</option>
+                <option value="STUDENT">طالب</option>
+                <option value="INSTRUCTOR">مدرب</option>
+            </select>
+            <button type="submit">إنشاء حساب</button>
+        </form>
+
+        <div class="link">
+            لديك حساب؟ <a href="{% url 'accounts:Sign_in' %}">سجّل الدخول من هنا</a>
+        </div>
+    </div>
+
+</body>
+</html>

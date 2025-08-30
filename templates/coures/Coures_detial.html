@@ -1,0 +1,130 @@
+{% extends 'coures/base.html' %}
+
+{% block title %}
+    {{ detail.title }}
+{% endblock title %}
+
+{% block content %}
+
+<!-- ✅ زر الدردشة العائم -->
+<a href="{% url 'chat:course_chat_room' course_id=coures.id %}" 
+   class="fixed top-6 left-6 z-50 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-lg flex items-center space-x-2 transition duration-300">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" 
+              d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8-1.192 0-2.32-.208-3.343-.583L3 21l1.583-5.657C4.208 14.32 4 13.192 4 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+    </svg>
+    <span>دردشة</span>
+</a>
+
+<!-- ✅ الرسائل المنبثقة داخل الصفحة نفسها -->
+{% if messages %}
+<div id="message-popup" class="fixed top-6 right-6 z-50">
+  {% for message in messages %}
+  <div class="
+    {% if message.tags == 'success' %} bg-green-500
+    {% elif message.tags == 'error' %} bg-red-500
+    {% else %} bg-blue-500 {% endif %}
+    text-white px-6 py-4 rounded-lg shadow-lg mb-2 transition duration-500 ease-in-out">
+      {{ message }}
+  </div>
+  {% endfor %}
+</div>
+<script>
+  setTimeout(() => {
+    const popup = document.getElementById('message-popup');
+    if (popup) popup.style.display = 'none';
+  }, 4000);
+</script>
+{% endif %}
+
+<!-- Course Details Section -->
+<section class="py-16 bg-gradient-to-r from-blue-600 to-teal-600 text-white">
+    <div class="container mx-auto text-center">
+        <h1 class="text-4xl font-extrabold mb-6">{{ coures.title }}</h1>
+        <p class="text-lg mb-8">Analyze data and build machine learning models with Python. A comprehensive course for aspiring data scientists.</p>
+
+        <!-- ✅ زر الانضمام -->
+        <form action="{% url 'coures:Enrolled_users' slug=coures.slug %}" method="post" class="inline-block">
+            {% csrf_token %}
+            <button type="submit" class="bg-white text-blue-600 font-bold py-2 px-6 rounded hover:bg-gray-100">
+                Enroll Now
+            </button>
+        </form>
+
+        <a href="{% url 'coures:Supject_Courses_List' %}"
+           class="inline-block bg-white text-blue-600 font-bold py-2 px-6 rounded hover:bg-gray-100 ml-4">
+           Back to Categories
+        </a>
+    </div>
+</section>
+
+<!-- Module Section -->
+<div class="container mx-auto py-12">
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-800">Course Modules</h2>
+        <p class="text-gray-600">Explore the modules included in this course.</p>
+    </div>
+
+    <!-- Add Module Button -->
+    <div class="text-right mb-6">
+        {% if perms.coures.can_add_module or request.user == coures.owner %}
+        <a href="{% url 'coures:add_module' slug=coures.slug %}" 
+           class="bg-blue-600 text-white font-bold py-2 px-6 rounded hover:bg-blue-700 transition">
+            + Add Module
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Modules List -->
+    {% if coures.module.exists %}
+    <ul class="divide-y divide-gray-200 bg-gray-50 rounded-lg shadow-lg">
+        {% for module in coures.module.all %}
+        <li class="px-6 py-4 flex justify-between items-center hover:bg-gray-100 transition">
+            <div>
+                <h3 class="text-lg font-bold text-gray-800">{{ module.title }}</h3>
+                <p class="text-sm text-gray-600">{{ module.description }}</p>
+            </div>
+            <a href="{% url 'coures:module_detial' id=module.id %}" 
+               class="text-blue-600 hover:underline font-medium">
+                View Details
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="text-center text-gray-600">
+        <p>No modules have been added to this course yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Additional Course Content -->
+<section class="py-12">
+    <div class="container mx-auto">
+        <!-- Course Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <h2 class="text-3xl font-semibold mb-4">Course Overview</h2>
+                <p class="text-gray-700 mb-4">{{ coures.overveiw }}</p>
+            </div>
+            <div>
+                <img src="{{ coures.image.url }}" alt="Course Image" class="rounded shadow-lg">
+            </div>
+        </div>
+
+        <!-- Instructor Section -->
+        <div class="mt-12 bg-gray-100 p-8 rounded-lg">
+            <h2 class="text-3xl font-semibold mb-4">Instructor: {{ coures.owner }}</h2>
+            <div class="flex items-center">
+                <img src="https://via.placeholder.com/100" alt="Instructor Image" class="rounded-full mr-6">
+                <div>
+                    <p class="text-gray-700 mb-2">{{ coures.owner }}</p>
+                    <a href="#" class="text-blue-500 hover:underline">View Instructor Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

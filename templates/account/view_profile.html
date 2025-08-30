@@ -1,0 +1,81 @@
+{% extends 'coures/base.html' %}
+
+{% block title %}
+    الملف الشخصي
+{% endblock title %}
+
+{% block head_extra %}
+<!-- تحميل Tailwind CSS من CDN -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet">
+{% endblock head_extra %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6">
+    
+    <!-- بطاقة الملف الشخصي -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="mt-4 text-right">
+            <a href="{% url 'accounts:Edite_profile' %}"
+                class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                تعديل الملف الشخصي
+            </a>
+        </div>
+        <div class="flex flex-col md:flex-row items-center md:items-start mt-6">
+            <!-- صورة الملف -->
+            <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-blue-600 mb-6 md:mb-0 md:mr-8">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="صورة المستخدم" class="w-full h-full object-cover">
+                {% else %}
+                    <img src="https://via.placeholder.com/160" alt="صورة المستخدم" class="w-full h-full object-cover">
+                {% endif %}
+            </div>
+
+            <!-- تفاصيل الملف -->
+            <div class="text-center md:text-left flex-1">
+                <h1 class="text-3xl font-bold text-gray-900">{{ profile.user.username }}</h1>
+                <p class="text-blue-600 font-semibold text-xl mt-2">{{ profile.header }}</p>
+                <p class="text-gray-700 mt-4 whitespace-pre-line">{{ profile.bio }}</p>
+
+                <!-- أزرار -->
+                <div class="mt-6 flex flex-wrap gap-4 justify-center md:justify-start">
+                    {% if perms.coures.can_add_coureses %}
+                        <a href="{% url 'coures:add_coures' %}"
+                           class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 transition font-medium">
+                           إضافة دورة
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'coures:Supject_Courses_List' %}"
+                       class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 transition font-medium">
+                       عرض كل التصنيفات
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم الدورات -->
+    <div class="mt-12">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center md:text-left">الدورات التي أنشأها {{ profile.user.username }}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for course in courses %}
+            <div class="bg-white rounded-lg shadow-md p-5 hover:shadow-xl transition">
+                <img src="https://via.placeholder.com/300x200" alt="صورة الدورة" class="rounded-lg mb-4 w-full object-cover h-40">
+                <h3 class="text-lg font-semibold text-gray-900">{{ course.title }}</h3>
+                <p class="text-gray-600 mt-2 line-clamp-3">{{ course.overview }}</p>
+                <div class="mt-4 flex flex-col space-y-2">
+                    <a href="{% url 'courses:course_detail' slug=course.slug %}" class="text-blue-600 font-semibold hover:underline">
+                        عرض الدورة →
+                    </a>
+                    <a href="{% url 'courses:edit_course' slug=course.slug %}" class="text-blue-600 font-semibold hover:underline">
+                        تعديل الدورة →
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+                <p class="text-center text-gray-500 col-span-full">لم يتم إنشاء أي دورات حتى الآن.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock content %}
